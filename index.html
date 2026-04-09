@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusPlay - Play. Earn. Upgrade.</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f0f1a;
+            --bg-card: #1a1a2e;
+            --bg-card-hover: #252542;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --border: #2d2d44;
+            --glow-primary: rgba(99, 102, 241, 0.4);
+            --glow-secondary: rgba(16, 185, 129, 0.4);
+            --glow-accent: rgba(245, 158, 11, 0.4);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(245, 158, 11, 0.05) 0%, transparent 40%);
+            animation: bgRotate 60s linear infinite;
+        }
+
+        @keyframes bgRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 15, 26, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            -webkit-text-fill-color: white;
+        }
+
+        nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            color: var(--text-primary);
+            background: var(--bg-card);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .wallet-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .currency-display {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .currency {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .currency-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .coins .currency-icon {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        }
+
+        .gems .currency-icon {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+        }
+
+        .energy .currency-icon {
+            background: linear-gradient(135deg, #22d3ee, #06b6d4);
+        }
+
+        .connect-btn {
+            padding: 0.6rem 1.25rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--glow-primary);
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px var(--glow-primary);
+        }
+
+        /* Main Content */
+        main {
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive { color: var(--secondary); }
+        .stat-change.negative { color: var(--danger); }
+
+        /* Games Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-image {
+            height: 160px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .game-card:hover .game-image::after {
+            left: 100%;
+        }
+
+        .game-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 0.25rem 0.75rem;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .game-badge.hot { background: var(--danger); }
+        .game-badge.new { background: var(--secondary); }
+
+        .game-info {
+            padding: 1.25rem;
+        }
+
+        .game-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .game-desc {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-reward {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .game-players {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .play-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn:hover {
+            box-shadow: 0 4px 20px var(--glow-primary);
+        }
+
+        .play-btn:disabled {
+            background: var(--border);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Upgrades Page */
+        .upgrades-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        .upgrade-categories {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .category-btn {
+            width: 100%;
+            padding: 1rem;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .category-btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .category-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-dark);
+        }
+
+        .category-btn.active .category-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .upgrades-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .upgrade-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-card:hover {
+            border-color: var(--primary);
+        }
+
+        .upgrade-card.maxed {
+            opacity: 0.7;
+            border-color: var(--secondary);
+        }
+
+        .upgrade-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .upgrade-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upgrade-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .upgrade-level {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .level-bar {
+            width: 120px;
+            height: 6px;
+            background: var(--bg-dark);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .level-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .level-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .upgrade-effect {
+            font-size: 0.85rem;
+            color: var(--secondary);
+            margin-top: 0.5rem;
+        }
+
+        .upgrade-action {
+            text-align: right;
+        }
+
+        .upgrade-cost {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .upgrade-btn {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px var(--glow-primary);
+        }
+
+        .upgrade-btn:disabled {
+            background: var(--border);
+            cursor: not-allowed;
+        }
+
+        .upgrade-btn.maxed {
+            background: var(--secondary);
+        }
+
+        /* Inventory Page */
+        .inventory-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-card);
+            padding: 0.5rem;
+            border-radius: 12px;
+            width: fit-content;
+        }
+
+        .inventory-tab {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .inventory-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .inventory-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .inventory-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .inventory-item.equipped {
+            border-color: var(--secondary);
+            box-shadow: 0 0 20px var(--glow-secondary);
+        }
+
+        .item-rarity {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .rarity-common { background: #9ca3af; }
+        .rarity-uncommon { background: #22c55e; }
+        .rarity-rare { background: #3b82f6; }
+        .rarity-epic { background: #a855f7; }
+        .rarity-legendary { background: linear-gradient(90deg, #f59e0b, #ef4444, #a855f7); }
+
+        .item-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 0.75rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            background: var(--bg-dark);
+        }
+
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-type {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-stats {
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
+
+        /* Leaderboard Page */
+        .leaderboard-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .leaderboard-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .leaderboard-table {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .leaderboard-header {
+            display: grid;
+            grid-template-columns: 80px 1fr 150px 150px;
+            padding: 1rem 1.5rem;
+            background: var(--bg-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .leaderboard-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 150px 150px;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+
+        .leaderboard-row:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .leaderboard-row.current-user {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+
+        .rank {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .rank-1 { color: #fbbf24; }
+        .rank-2 { color: #d1d5db; }
+        .rank-3 { color: #cd7c2d; }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .player-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .player-name {
+            font-weight: 600;
+        }
+
+        .player-level {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Game Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 2rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: auto;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        /* Game Area */
+        .game-area {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Click Game */
+        .click-game {
+            text-align: center;
+        }
+
+        .click-target {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            cursor: pointer;
+            font-size: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease;
+            box-shadow: 0 10px 40px var(--glow-primary);
+            margin: 2rem auto;
+        }
+
+        .click-target:active {
+            transform: scale(0.95);
+        }
+
+        .click-score {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .click-multiplier {
+            color: var(--accent);
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .click-effects {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .click-number {
+            position: absolute;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--accent);
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.5); }
+        }
+
+        /* Memory Game */
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 2rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        .memory-card:hover:not(.flipped):not(.matched) {
+            border-color: var(--primary);
+        }
+
+        .memory-card.flipped {
+            transform: rotateY(180deg);
+            background: var(--primary);
+        }
+
+        .memory-card.matched {
+            background: var(--secondary);
+            cursor: default;
+        }
+
+        .memory-card .card-back {
+            font-size: 1.5rem;
+        }
+
+        .memory-card.flipped .card-back,
+        .memory-card.matched .card-back {
+            display: none;
+        }
+
+        .memory-card .card-front {
+            display: none;
+            transform: rotateY(180deg);
+        }
+
+        .memory-card.flipped .card-front,
+        .memory-card.matched .card-front {
+            display: block;
+        }
+
+        /* Slots Game */
+        .slots-game {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .slots-display {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .slot-reel {
+            width: 100px;
+            height: 120px;
+            background: var(--bg-card);
+            border: 3px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            overflow: hidden;
+        }
+
+        .slot-reel.spinning {
+            animation: slotSpin 0.1s linear infinite;
+        }
+
+        @keyframes slotSpin {
+            0% { transform: translateY(-5px); }
+            50% { transform: translateY(5px); }
+            100% { transform: translateY(-5px); }
+        }
+
+        .spin-btn {
+            padding: 1rem 3rem;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, var(--accent), #d97706);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px var(--glow-accent);
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slots-result {
+            margin-top: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .slots-result.win {
+            color: var(--secondary);
+        }
+
+        .slots-result.lose {
+            color: var(--text-secondary);
+        }
+
+        /* Notifications */
+        .notification-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .notification {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 300px;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .notification.success { border-left: 4px solid var(--secondary); }
+        .notification.error { border-left: 4px solid var(--danger); }
+        .notification.info { border-left: 4px solid var(--primary); }
+        .notification.reward { border-left: 4px solid var(--accent); }
+
+        .notification-icon {
+            font-size: 1.5rem;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Level Up Animation */
+        .level-up-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 4000;
+        }
+
+        .level-up-overlay.active {
+            display: flex;
+        }
+
+        .level-up-content {
+            text-align: center;
+            animation: levelUpPulse 0.5s ease;
+        }
+
+        @keyframes levelUpPulse {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .level-up-text {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), #fcd34d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .level-up-number {
+            font-size: 6rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-shadow: 0 0 60px var(--glow-accent);
+        }
+
+        .level-up-rewards {
+            margin-top: 2rem;
+            color: var(--text-secondary);
+        }
+
+        /* XP Bar */
+        .xp-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .xp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .xp-level {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .level-badge {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), #d97706);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .xp-bar {
+            height: 12px;
+            background: var(--bg-dark);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .xp-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .xp-progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .upgrades-container {
+                grid-template-columns: 1fr;
+            }
+
+            .upgrade-categories {
+                position: static;
+                display: flex;
+                gap: 0.5rem;
+                overflow-x: auto;
+                padding-bottom: 0.5rem;
+            }
+
+            .category-btn {
+                flex-shrink: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 0.75rem 1rem;
+            }
+
+            .currency-display {
+                display: none;
+            }
+
+            nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: var(--bg-card);
+                border-top: 1px solid var(--border);
+                padding: 0.5rem;
+                justify-content: space-around;
+            }
+
+            .nav-btn span {
+                display: none;
+            }
+
+            .page {
+                padding: 1rem;
+                padding-bottom: 80px;
+            }
+
+            .leaderboard-header,
+            .leaderboard-row {
+                grid-template-columns: 60px 1fr 100px;
+            }
+
+            .leaderboard-header > *:last-child,
+            .leaderboard-row > *:last-child {
+                display: none;
+            }
+
+            .upgrade-card {
+                grid-template-columns: auto 1fr;
+            }
+
+            .upgrade-action {
+                grid-column: span 2;
+                text-align: left;
+                margin-top: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                NexusPlay
+            </div>
+
+            <nav>
+                <button class="nav-btn active" data-page="dashboard">🏠 <span>Dashboard</span></button>
+                <button class="nav-btn" data-page="games">🎮 <span>Games</span></button>
+                <button class="nav-btn" data-page="upgrades">⬆️ <span>Upgrades</span></button>
+                <button class="nav-btn" data-page="inventory">🎒 <span>Inventory</span></button>
+                <button class="nav-btn" data-page="leaderboard">🏆 <span>Leaderboard</span></button>
+            </nav>
+
+            <div class="wallet-section">
+                <div class="currency-display">
+                    <div class="currency coins">
+                        <div class="currency-icon">🪙</div>
+                        <span id="coin-display">0</span>
+                    </div>
+                    <div class="currency gems">
+                        <div class="currency-icon">💎</div>
+                        <span id="gem-display">0</span>
+                    </div>
+                    <div class="currency energy">
+                        <div class="currency-icon">⚡</div>
+                        <span id="energy-display">100</span>
+                    </div>
+                </div>
+                <button class="connect-btn" id="connect-wallet">Connect Wallet</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Dashboard Page -->
+        <div class="page active" id="dashboard">
+            <div class="xp-section">
+                <div class="xp-header">
+                    <div class="xp-level">
+                        <div class="level-badge" id="player-level">1</div>
+                        <div>
+                            <div style="font-weight: 600;">Level <span id="level-text">1</span></div>
+                            <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                                <span id="current-xp">0</span> / <span id="max-xp">100</span> XP
+                            </div>
+                        </div>
+                    </div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Next reward: <span style="color: var(--accent); font-weight: 600;">500 Coins</span>
+                    </div>
+                </div>
+                <div class="xp-bar">
+                    <div class="xp-progress" id="xp-progress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Earnings</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">🪙</div>
+                    </div>
+                    <div class="stat-value" id="total-earnings">0</div>
+                    <div class="stat-change positive">↑ 12.5% from yesterday</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Games Played</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">🎮</div>
+                    </div>
+                    <div class="stat-value" id="games-played">0</div>
+                    <div class="stat-change positive">↑ 8 new today</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Win Rate</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">📊</div>
+                    </div>
+                    <div class="stat-value" id="win-rate">0%</div>
+                    <div class="stat-change positive">↑ 3.2% improvement</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Global Rank</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #a855f7, #7c3aed);">🏆</div>
+                    </div>
+                    <div class="stat-value" id="global-rank">#--</div>
+                    <div class="stat-change positive">↑ 156 positions</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Quick Play</h2>
+                    <p class="section-subtitle">Jump into a game and start earning</p>
+                </div>
+            </div>
+
+            <div class="games-grid">
+                <div class="game-card" onclick="openGame('clicker')">
+                    <div class="game-image" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        👆
+                        <span class="game-badge hot">HOT</span>
+                    </div>
+                    <div class="game-info">
+                        <div class="game-name">Coin Clicker</div>
+                        <div class="game-desc">Click to earn coins. Upgrades increase your rewards.</div>
+                        <div class="game-stats">
+                            <div class="game-reward">🪙 Up to 50/click</div>
+                            <div class="game-players">1.2K playing</div>
+                        </div>
+                        <button class="play-btn">Play Now</button>
+                    </div>
+                </div>
+
+                <div class="game-card" onclick="openGame('memory')">
+                    <div class="game-image" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+                        🧠
+                        <span class="game-badge new">NEW</span>
+                    </div>
+                    <div class="game-info">
+                        <div class="game-name">Memory Match</div>
+                        <div class="game-desc">Match pairs to earn gems. Faster = more rewards.</div>
+                        <div class="game-stats">
+                            <div class="game-reward">💎 Up to 25/game</div>
+                            <div class="game-players">856 playing</div>
+                        </div>
+                        <button class="play-btn">Play Now</button>
+                    </div>
+                </div>
+
+                <div class="game-card" onclick="openGame('slots')">
+                    <div class="game-image" style="background: linear-gradient(135deg, #ef4444, #b91c1c);">
+                        🎰
+                    </div>
+                    <div class="game-info">
+                        <div class="game-name">Lucky Slots</div>
+                        <div class="game-desc">Spin the reels for a chance at massive rewards.</div>
+                        <div class="game-stats">
+                            <div class="game-reward">🪙 Up to 1000</div>
+                            <div class="game-players">2.4K playing</div>
+                        </div>
+                        <button class="play-btn">Play Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Games Page -->
+        <div class="page" id="games">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">All Games</h2>
+                    <p class="section-subtitle">Choose a game and start earning rewards</p>
+                </div>
+            </div>
+
+            <div class="games-grid" id="all-games-grid">
+                <!-- Games will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Upgrades Page -->
+        <div class="page" id="upgrades">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Upgrades</h2>
+                    <p class="section-subtitle">Enhance your abilities and earn more rewards</p>
+                </div>
+            </div>
+
+            <div class="upgrades-container">
+                <div class="upgrade-categories">
+                    <button class="category-btn active" data-category="earnings">
+                        <div class="category-icon">💰</div>
+                        Earnings
+                    </button>
+                    <button class="category-btn" data-category="energy">
+                        <div class="category-icon">⚡</div>
+                        Energy
+                    </button>
+                    <button class="category-btn" data-category="luck">
+                        <div class="category-icon">🍀</div>
+                        Luck
+                    </button>
+                    <button class="category-btn" data-category="special">
+                        <div class="category-icon">✨</div>
+                        Special
+                    </button>
+                </div>
+
+                <div class="upgrades-list" id="upgrades-list">
+                    <!-- Upgrades will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Page -->
+        <div class="page" id="inventory">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Inventory</h2>
+                    <p class="section-subtitle">Manage your items and equipment</p>
+                </div>
+            </div>
+
+            <div class="inventory-tabs">
+                <button class="inventory-tab active" data-tab="all">All</button>
+                <button class="inventory-tab" data-tab="weapons">Weapons</button>
+                <button class="inventory-tab" data-tab="armor">Armor</button>
+                <button class="inventory-tab" data-tab="boosters">Boosters</button>
+            </div>
+
+            <div class="inventory-grid" id="inventory-grid">
+                <!-- Items will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Leaderboard Page -->
+        <div class="page" id="leaderboard">
+            <div class="leaderboard-container">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Leaderboard</h2>
+                        <p class="section-subtitle">Top players this season</p>
+                    </div>
+                </div>
+
+                <div class="leaderboard-filters">
+                    <select class="filter-select" id="leaderboard-type">
+                        <option value="earnings">Total Earnings</option>
+                        <option value="level">Level</option>
+                        <option value="wins">Games Won</option>
+                    </select>
+                    <select class="filter-select" id="leaderboard-period">
+                        <option value="daily">Today</option>
+                        <option value="weekly">This Week</option>
+                        <option value="alltime">All Time</option>
+                    </select>
+                </div>
+
+                <div class="leaderboard-table">
+                    <div class="leaderboard-header">
+                        <span>Rank</span>
+                        <span>Player</span>
+                        <span>Earnings</span>
+                        <span>Level</span>
+                    </div>
+                    <div id="leaderboard-rows">
+                        <!-- Rows will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Game Modal -->
+    <div class="modal-overlay" id="game-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="game-modal-title">Game</h3>
+                <button class="modal-close" onclick="closeGame()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="game-area" id="game-area">
+                    <!-- Game content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Overlay -->
+    <div class="level-up-overlay" id="level-up-overlay">
+        <div class="level-up-content">
+            <div class="level-up-text">LEVEL UP!</div>
+            <div class="level-up-number" id="new-level">2</div>
+            <div class="level-up-rewards">
+                <p>You earned: <span style="color: var(--accent);">+500 Coins</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="notification-container" id="notifications"></div>
+
+    <script>
+        // ==================== GAME STATE ====================
+        const GameState = {
+            player: {
+                coins: 1000,
+                gems: 50,
+                energy: 100,
+                maxEnergy: 100,
+                level: 1,
+                xp: 0,
+                xpToNextLevel: 100,
+                totalEarnings: 0,
+                gamesPlayed: 0,
+                gamesWon: 0,
+                username: 'Player',
+                walletConnected: false
+            },
+            upgrades: {
+                clickPower: { level: 0, maxLevel: 50, baseCost: 100, effect: 1 },
+                clickMultiplier: { level: 0, maxLevel: 25, baseCost: 500, effect: 0.1 },
+                energyMax: { level: 0, maxLevel: 20, baseCost: 200, effect: 10 },
+                energyRegen: { level: 0, maxLevel: 15, baseCost: 300, effect: 1 },
+                luckyChance: { level: 0, maxLevel: 10, baseCost: 1000, effect: 2 },
+                criticalHit: { level: 0, maxLevel: 10, baseCost: 750, effect: 5 },
+                autoClicker: { level: 0, maxLevel: 5, baseCost: 5000, effect: 1 },
+                gemFinder: { level: 0, maxLevel: 10, baseCost: 2000, effect: 1 }
+            },
+            inventory: [],
+            settings: {
+                soundEnabled: true,
+                notificationsEnabled: true
+            }
+        };
+
+        // ==================== UPGRADE DEFINITIONS ====================
+        const upgradeDefinitions = {
+            earnings: [
+                {
+                    id: 'clickPower',
+                    name: 'Click Power',
+                    description: 'Increase base coins earned per click',
+                    icon: '👆',
+                    effectText: (level) => `+${level} coins per click`
+                },
+                {
+                    id: 'clickMultiplier',
+                    name: 'Click Multiplier',
+                    description: 'Multiply all click earnings',
+                    icon: '✖️',
+                    effectText: (level) => `${(1 + level * 0.1).toFixed(1)}x multiplier`
+                },
+                {
+                    id: 'autoClicker',
+                    name: 'Auto Clicker',
+                    description: 'Automatically earn coins over time',
+                    icon: '🤖',
+                    effectText: (level) => `${level} click${level !== 1 ? 's' : ''}/second`
+                }
+            ],
+            energy: [
+                {
+                    id: 'energyMax',
+                    name: 'Energy Capacity',
+                    description: 'Increase maximum energy storage',
+                    icon: '🔋',
+                    effectText: (level) => `+${level * 10} max energy`
+                },
+                {
+                    id: 'energyRegen',
+                    name: 'Energy Regeneration',
+                    description: 'Regenerate energy faster',
+                    icon: '⚡',
+                    effectText: (level) => `+${level} energy/min`
+                }
+            ],
+            luck: [
+                {
+                    id: 'luckyChance',
+                    name: 'Lucky Chance',
+                    description: 'Increase chance of bonus rewards',
+                    icon: '🍀',
+                    effectText: (level) => `+${level * 2}% bonus chance`
+                },
+                {
+                    id: 'criticalHit',
+                    name: 'Critical Hit',
+                    description: 'Chance for massive click rewards',
+                    icon: '💥',
+                    effectText: (level) => `${level * 5}% crit chance`
+                }
+            ],
+            special: [
+                {
+                    id: 'gemFinder',
+                    name: 'Gem Finder',
+                    description: 'Find gems while playing games',
+                    icon: '💎',
+                    effectText: (level) => `${level}% gem drop rate`
+                }
+            ]
+        };
+
+        // ==================== ITEM DEFINITIONS ====================
+        const itemDefinitions = [
+            { id: 1, name: 'Bronze Sword', type: 'weapons', rarity: 'common', icon: '🗡️', stats: '+5% Click Power', equipped: false },
+            { id: 2, name: 'Iron Shield', type: 'armor', rarity: 'common', icon: '🛡️', stats: '+10 Max Energy', equipped: false },
+            { id: 3, name: 'Lucky Charm', type: 'boosters', rarity: 'uncommon', icon: '🍀', stats: '+3% Luck', equipped: false },
+            { id: 4, name: 'Silver Blade', type: 'weapons', rarity: 'rare', icon: '⚔️', stats: '+15% Click Power', equipped: true },
+            { id: 5, name: 'Mana Crystal', type: 'boosters', rarity: 'epic', icon: '💠', stats: '+25% Energy Regen', equipped: false },
+            { id: 6, name: 'Dragon Scale', type: 'armor', rarity: 'legendary', icon: '🐉', stats: '+50 Max Energy', equipped: true }
+        ];
+
+        // ==================== LEADERBOARD DATA ====================
+        const leaderboardData = [
+            { rank: 1, name: 'CryptoKing', avatar: '👑', level: 47, earnings: 1250000 },
+            { rank: 2, name: 'NexusMaster', avatar: '🎯', level: 44, earnings: 980000 },
+            { rank: 3, name: 'DiamondHands', avatar: '💎', level: 42, earnings: 875000 },
+            { rank: 4, name: 'GameWizard', avatar: '🧙', level: 39, earnings: 720000 },
+            { rank: 5, name: 'LuckyStrike', avatar: '🍀', level: 37, earnings: 650000 },
+            { rank: 6, name: 'PixelPro', avatar: '🎮', level: 35, earnings: 590000 },
+            { rank: 7, name: 'CoinCollector', avatar: '🪙', level: 33, earnings: 520000 },
+            { rank: 8, name: 'BlockBuster', avatar: '🧱', level: 31, earnings: 480000 },
+            { rank: 9, name: 'StarPlayer', avatar: '⭐', level: 29, earnings: 420000 },
+            { rank: 10, name: 'EpicGamer', avatar: '🔥', level: 27, earnings: 380000 }
+        ];
+
+        // ==================== GAME DEFINITIONS ====================
+        const gameDefinitions = [
+            { id: 'clicker', name: 'Coin Clicker', icon: '👆', color: '#f59e0b', badge: 'HOT', reward: '50/click', players: '1.2K', desc: 'Click to earn coins. Upgrades increase your rewards.' },
+            { id: 'memory', name: 'Memory Match', icon: '🧠', color: '#6366f1', badge: 'NEW', reward: '25/game', players: '856', desc: 'Match pairs to earn gems. Faster = more rewards.' },
+            { id: 'slots', name: 'Lucky Slots', icon: '🎰', color: '#ef4444', badge: '', reward: '1000', players: '2.4K', desc: 'Spin the reels for a chance at massive rewards.' },
+            { id: 'trivia', name: 'Crypto Trivia', icon: '❓', color: '#10b981', badge: '', reward: '100/correct', players: '543', desc: 'Answer questions about crypto and blockchain.' },
+            { id: 'puzzle', name: 'Block Puzzle', icon: '🧩', color: '#a855f7', badge: 'SOON', reward: 'TBA', players: '---', desc: 'Coming soon! Solve puzzles for rewards.' },
+            { id: 'race', name: 'Speed Race', icon: '🏎️', color: '#ec4899', badge: 'SOON', reward: 'TBA', players: '---', desc: 'Coming soon! Race against others for prizes.' }
+        ];
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        function calculateUpgradeCost(upgradeId) {
+            const upgrade = GameState.upgrades[upgradeId];
+            const definition = Object.values(upgradeDefinitions).flat().find(u => u.id === upgradeId);
+            const baseCost = {
+                clickPower: 100,
+                clickMultiplier: 500,
+                energyMax: 200,
+                energyRegen: 300,
+                luckyChance: 1000,
+                criticalHit: 750,
+                autoClicker: 5000,
+                gemFinder: 2000
+            }[upgradeId];
+            return Math.floor(baseCost * Math.pow(1.5, upgrade.level));
+        }
+
+        function showNotification(title, message, type = 'info') {
+            const container = document.getElementById('notifications');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', reward: '🎁' };
+            
+            notification.innerHTML = `
+                <div class="notification-icon">${icons[type]}</div>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function addXP(amount) {
+            GameState.player.xp += amount;
+            
+            while (GameState.player.xp >= GameState.player.xpToNextLevel) {
+                GameState.player.xp -= GameState.player.xpToNextLevel;
+                GameState.player.level++;
+                GameState.player.xpToNextLevel = Math.floor(100 * Math.pow(1.5, GameState.player.level - 1));
+                
+                // Level up rewards
+                const reward = GameState.player.level * 100;
+                GameState.player.coins += reward;
+                
+                showLevelUp(GameState.player.level, reward);
+            }
+            
+            updateUI();
+        }
+
+        function showLevelUp(level, reward) {
+            const overlay = document.getElementById('level-up-overlay');
+            document.getElementById('new-level').textContent = level;
+            overlay.querySelector('.level-up-rewards p').innerHTML = 
+                `You earned: <span style="color: var(--accent);">+${formatNumber(reward)} Coins</span>`;
+            overlay.classList.add('active');
+            
+            setTimeout(() => overlay.classList.remove('active'), 3000);
+        }
+
+        // ==================== UI UPDATE FUNCTIONS ====================
+        function updateUI() {
+            // Update currency displays
+            document.getElementById('coin-display').textContent = formatNumber(GameState.player.coins);
+            document.getElementById('gem-display').textContent = formatNumber(GameState.player.gems);
+            document.getElementById('energy-display').textContent = GameState.player.energy;
+            
+            // Update dashboard stats
+            document.getElementById('total-earnings').textContent = formatNumber(GameState.player.totalEarnings);
+            document.getElementById('games-played').textContent = GameState.player.gamesPlayed;
+            const winRate = GameState.player.gamesPlayed > 0 
+                ? Math.round((GameState.player.gamesWon / GameState.player.gamesPlayed) * 100) 
+                : 0;
+            document.getElementById('win-rate').textContent = winRate + '%';
+            
+            // Update XP display
+            document.getElementById('player-level').textContent = GameState.player.level;
+            document.getElementById('level-text').textContent = GameState.player.level;
+            document.getElementById('current-xp').textContent = GameState.player.xp;
+            document.getElementById('max-xp').textContent = GameState.player.xpToNextLevel;
+            
+            const xpPercent = (GameState.player.xp / GameState.player.xpToNextLevel) * 100;
+            document.getElementById('xp-progress').style.width = xpPercent + '%';
+            
+            // Save state
+            saveGameState();
+        }
+
+        function updateUpgradesList(category = 'earnings') {
+            const container = document.getElementById('upgrades-list');
+            const upgrades = upgradeDefinitions[category] || [];
+            
+            container.innerHTML = upgrades.map(upgrade => {
+                const state = GameState.upgrades[upgrade.id];
+                const cost = calculateUpgradeCost(upgrade.id);
+                const isMaxed = state.level >= state.maxLevel;
+                const canAfford = GameState.player.coins >= cost;
+                
+                return `
+                    <div class="upgrade-card ${isMaxed ? 'maxed' : ''}">
+                        <div class="upgrade-icon">${upgrade.icon}</div>
+                        <div class="upgrade-info">
+                            <h3>${upgrade.name}</h3>
+                            <p>${upgrade.description}</p>
+                            <div class="upgrade-level">
+                                <div class="level-bar">
+                                    <div class="level-progress" style="width: ${(state.level / state.maxLevel) * 100}%"></div>
+                                </div>
+                                <span class="level-text">Lvl ${state.level}/${state.maxLevel}</span>
+                            </div>
+                            <div class="upgrade-effect">${upgrade.effectText(state.level)}</div>
+                        </div>
+                        <div class="upgrade-action">
+                            ${!isMaxed ? `
+                                <div class="upgrade-cost">
+                                    <span>🪙</span>
+                                    <span>${formatNumber(cost)}</span>
+                                </div>
+                            ` : ''}
+                            <button class="upgrade-btn ${isMaxed ? 'maxed' : ''}" 
+                                    onclick="purchaseUpgrade('${upgrade.id}')"
+                                    ${isMaxed || !canAfford ? 'disabled' : ''}>
+                                ${isMaxed ? 'MAXED' : 'Upgrade'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function purchaseUpgrade(upgradeId) {
+            const upgrade = GameState.upgrades[upgradeId];
+            const cost = calculateUpgradeCost(upgradeId);
+            
+            if (GameState.player.coins >= cost && upgrade.level < upgrade.maxLevel) {
+                GameState.player.coins -= cost;
+                upgrade.level++;
+                
+                // Apply energy max upgrade immediately
+                if (upgradeId === 'energyMax') {
+                    GameState.player.maxEnergy = 100 + (upgrade.level * 10);
+                }
+                
+                showNotification('Upgrade Purchased!', `${upgradeId} is now level ${upgrade.level}`, 'success');
+                addXP(25);
+                updateUI();
+                updateUpgradesList(document.querySelector('.category-btn.active').dataset.category);
+            }
+        }
+
+        function renderInventory(filter = 'all') {
+            const container = document.getElementById('inventory-grid');
+            const items = filter === 'all' 
+                ? itemDefinitions 
+                : itemDefinitions.filter(i => i.type === filter);
+            
+            container.innerHTML = items.map(item => `
+                <div class="inventory-item ${item.equipped ? 'equipped' : ''}" onclick="toggleEquip(${item.id})">
+                    <div class="item-rarity rarity-${item.rarity}"></div>
+                    <div class="item-icon">${item.icon}</div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-type">${item.type}</div>
+                    <div class="item-stats">${item.stats}</div>
+                    ${item.equipped ? '<div style="color: var(--secondary); font-size: 0.8rem; margin-top: 0.5rem;">✓ Equipped</div>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function toggleEquip(itemId) {
+            const item = itemDefinitions.find(i => i.id === itemId);
+            if (item) {
+                item.equipped = !item.equipped;
+                showNotification(
+                    item.equipped ? 'Item Equipped' : 'Item Unequipped',
+                    item.name,
+                    'success'
+                );
+                renderInventory(document.querySelector('.inventory-tab.active').dataset.tab);
+            }
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboard-rows');
+            
+            container.innerHTML = leaderboardData.map((player, index) => `
+                <div class="leaderboard-row ${player.name === 'Player' ? 'current-user' : ''}">
+                    <span class="rank rank-${player.rank}">#${player.rank}</span>
+                    <div class="player-info">
+                        <div class="player-avatar">${player.avatar}</div>
+                        <div>
+                            <div class="player-name">${player.name}</div>
+                            <div class="player-level">Level ${player.level}</div>
+                        </div>
+                    </div>
+                    <span style="font-weight: 600; color: var(--accent);">🪙 ${formatNumber(player.earnings)}</span>
+                    <span>Lvl ${player.level}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderAllGames() {
+            const container = document.getElementById('all-games-grid');
+            
+            container.innerHTML = gameDefinitions.map(game => `
+                <div class="game-card" onclick="${game.badge === 'SOON' ? '' : `openGame('${game.id}')`}">
+                    <div class="game-image" style="background: linear-gradient(135deg, ${game.color}, ${game.color}dd);">
+                        ${game.icon}
+                        ${game.badge ? `<span class="game-badge ${game.badge.toLowerCase()}">${game.badge}</span>` : ''}
+                    </div>
+                    <div class="game-info">
+                        <div class="game-name">${game.name}</div>
+                        <div class="game-desc">${game.desc}</div>
+                        <div class="game-stats">
+                            <div class="game-reward">${game.reward.includes('TBA') ? '🎁' : '🪙'} ${game.reward}</div>
+                            <div class="game-players">${game.players} playing</div>
+                        </div>
+                        <button class="play-btn" ${game.badge === 'SOON' ? 'disabled' : ''}>
+                            ${game.badge === 'SOON' ? 'Coming Soon' : 'Play Now'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== GAME IMPLEMENTATIONS ====================
+        let currentGame = null;
+        let gameInterval = null;
+
+        function openGame(gameId) {
+            const game = gameDefinitions.find(g => g.id === gameId);
+            if (!game || game.badge === 'SOON') return;
+            
+            currentGame = gameId;
+            document.getElementById('game-modal-title').textContent = game.name;
+            document.getElementById('game-modal').classList.add('active');
+            
+            switch(gameId) {
+                case 'clicker': initClickerGame(); break;
+                case 'memory': initMemoryGame(); break;
+                case 'slots': initSlotsGame(); break;
+                case 'trivia': initTriviaGame(); break;
+            }
+        }
+
+        function closeGame() {
+            document.getElementById('game-modal').classList.remove('active');
+            if (gameInterval) {
+                clearInterval(gameInterval);
+                gameInterval = null;
+            }
+            currentGame = null;
+        }
+
+        // Clicker Game
+        let clickerScore = 0;
+        let clickCombo = 0;
+        let lastClickTime = 0;
+
+        function initClickerGame() {
+            clickerScore = 0;
+            clickCombo = 0;
+            
+            const gameArea = document.getElementById('game-area');
+            gameArea.innerHTML = `
+                <div class="click-game">
+                    <div class="click-score" id="clicker-score">0</div>
+                    <div class="click-multiplier" id="clicker-combo">Combo: x1</div>
+                    <button class="click-target" id="click-target" onclick="handleClick(event)">
+                        🪙
+                    </button>
+                    <p style="color: var(--text-secondary); margin-top: 1rem;">
+                        Click fast to build combos!
+                    </p>
+                    <button class="play-btn" style="margin-top: 1rem;" onclick="collectClickerReward()">
+                        Collect & Exit
+                    </button>
+                </div>
+                <div class="click-effects" id="click-effects"></div>
+            `;
+            
+            // Auto clicker
+            const autoLevel = GameState.upgrades.autoClicker.level;
+            if (autoLevel > 0) {
+                gameInterval = setInterval(() => {
+                    for (let i = 0; i < autoLevel; i++) {
+                        simulateClick();
+                    }
+                }, 1000);
+            }
+        }
+
+        function handleClick(event) {
+            const now = Date.now();
+            
+            // Combo system
+            if (now - lastClickTime < 500) {
+                clickCombo = Math.min(clickCombo + 1, 10);
+            } else {
+                clickCombo = Math.max(1, clickCombo - 1);
+            }
+            lastClickTime = now;
+            
+            // Calculate reward
+            const baseReward = 1 + GameState.upgrades.clickPower.level;
+            const multiplier = 1 + (GameState.upgrades.clickMultiplier.level * 0.1);
+            const comboMultiplier = 1 + (clickCombo * 0.1);
+            
+            // Critical hit check
+            const critChance = GameState.upgrades.criticalHit.level * 5;
+            const isCrit = Math.random() * 100 < critChance;
+            
+            let reward = Math.floor(baseReward * multiplier * comboMultiplier);
+            if (isCrit) reward *= 3;
+            
+            clickerScore += reward;
+            
+            // Show floating number
+            showClickNumber(event, reward, isCrit);
+            
+            // Update display
+            document.getElementById('clicker-score').textContent = formatNumber(clickerScore);
+            document.getElementById('clicker-combo').textContent = `Combo: x${(1 + clickCombo * 0.1).toFixed(1)}`;
+            
+            // Gem finder
+            if (Math.random() * 100 < GameState.upgrades.gemFinder.level) {
+                GameState.player.gems++;
+                showNotification('Gem Found!', '+1 💎', 'reward');
+            }
+        }
+
+        function simulateClick() {
+            const baseReward = 1 + GameState.upgrades.clickPower.level;
+            const multiplier = 1 + (GameState.upgrades.clickMultiplier.level * 0.1);
+            const reward = Math.floor(baseReward * multiplier);
+            clickerScore += reward;
+            document.getElementById('clicker-score').textContent = formatNumber(clickerScore);
+        }
+
+        function showClickNumber(event, amount, isCrit) {
+            const effects = document.getElementById('click-effects');
+            const number = document.createElement('div');
+            number.className = 'click-number';
+            number.textContent = (isCrit ? '💥 ' : '+') + amount;
+            number.style.left = (event.clientX - effects.getBoundingClientRect().left) + 'px';
+            number.style.top = (event.clientY - effects.getBoundingClientRect().top) + 'px';
+            if (isCrit) number.style.color = '#ef4444';
+            effects.appendChild(number);
+            setTimeout(() => number.remove(), 1000);
+        }
+
+        function collectClickerReward() {
+            GameState.player.coins += clickerScore;
+            GameState.player.totalEarnings += clickerScore;
+            GameState.player.gamesPlayed++;
+            GameState.player.gamesWon++;
+            
+            addXP(Math.floor(clickerScore / 10));
+            showNotification('Coins Collected!', `+${formatNumber(clickerScore)} coins`, 'reward');
+            
+            closeGame();
+            updateUI();
+        }
+
+        // Memory Game
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let memoryMoves = 0;
+
+        function initMemoryGame() {
+            const emojis = ['🎮', '🎯', '🎲', '🎪', '🎨', '🎭', '🎪', '🎯'];
+            const pairs = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+            
+            memoryCards = pairs;
+            flippedCards = [];
+            matchedPairs = 0;
+            memoryMoves = 0;
+            
+            const gameArea = document.getElementById('game-area');
+            gameArea.innerHTML = `
+                <div style="text-align: center; padding: 1rem;">
+                    <p style="margin-bottom: 1rem;">Moves: <span id="memory-moves">0</span> | Pairs: <span id="memory-pairs">0</span>/8</p>
+                </div>
+                <div class="memory-game">
+                    ${pairs.map((emoji, index) => `
+                        <div class="memory-card" data-index="${index}" data-emoji="${emoji}" onclick="flipCard(this)">
+                            <span class="card-back">❓</span>
+                            <span class="card-front">${emoji}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function flipCard(card) {
+            if (flippedCards.length >= 2 || card.classList.contains('flipped') || card.classList.contains('matched')) {
+                return;
+            }
+            
+            card.classList.add('flipped');
+            flippedCards.push(card);
+            
+            if (flippedCards.length === 2) {
+                memoryMoves++;
+                document.getElementById('memory-moves').textContent = memoryMoves;
+                
+                const [card1, card2] = flippedCards;
+                
+                if (card1.dataset.emoji === card2.dataset.emoji) {
+                    // Match found
+                    setTimeout(() => {
+                        card1.classList.add('matched');
+                        card2.classList.add('matched');
+                        card1.classList.remove('flipped');
+                        card2.classList.remove('flipped');
+                        matchedPairs++;
+                        document.getElementById('memory-pairs').textContent = matchedPairs;
+                        
+                        if (matchedPairs === 8) {
+                            endMemoryGame();
+                        }
+                    }, 300);
+                } else {
+                    // No match
+                    setTimeout(() => {
+                        card1.classList.remove('flipped');
+                        card2.classList.remove('flipped');
+                    }, 1000);
+                }
+                
+                flippedCards = [];
+            }
+        }
+
+        function endMemoryGame() {
+            const baseReward = 10;
+            const bonusReward = Math.max(0, 30 - memoryMoves);
+            const totalGems = baseReward + bonusReward;
+            
+            GameState.player.gems += totalGems;
+            GameState.player.gamesPlayed++;
+            GameState.player.gamesWon++;
+            
+            addXP(50 + bonusReward * 2);
+            
+            setTimeout(() => {
+                showNotification('Memory Game Complete!', `+${totalGems} gems (${bonusReward} bonus for efficiency!)`, 'reward');
+                closeGame();
+                updateUI();
+            }, 500);
+        }
+
+        // Slots Game
+        const slotSymbols = ['🍒', '🍋', '🍊', '🍇', '⭐', '💎', '7️⃣'];
+        let isSpinning = false;
+
+        function initSlotsGame() {
+            const gameArea = document.getElementById('game-area');
+            gameArea.innerHTML = `
+                <div class="slots-game">
+                    <p style="margin-bottom: 1rem; color: var(--text-secondary);">Cost: 10 coins per spin</p>
+                    <div class="slots-display">
+                        <div class="slot-reel" id="reel-0">❓</div>
+                        <div class="slot-reel" id="reel-1">❓</div>
+                        <div class="slot-reel" id="reel-2">❓</div>
+                    </div>
+                    <button class="spin-btn" id="spin-btn" onclick="spinSlots()">
+                        🎰 SPIN (10 🪙)
+                    </button>
+                    <div class="slots-result" id="slots-result"></div>
+                    <div style="margin-top: 2rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <p>🍒🍒🍒 = 50 coins | ⭐⭐⭐ = 200 coins</p>
+                        <p>💎💎💎 = 500 coins | 7️⃣7️⃣7️⃣ = 1000 coins</p>
+                        <p>Any 3 match = 25 coins</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function spinSlots() {
+            if (isSpinning || GameState.player.coins < 10) {
+                if (GameState.player.coins < 10) {
+                    showNotification('Not Enough Coins', 'You need 10 coins to spin', 'error');
+                }
+                return;
+            }
+            
+            isSpinning = true;
+            GameState.player.coins -= 10;
+            updateUI();
+            
+            const spinBtn = document.getElementById('spin-btn');
+            spinBtn.disabled = true;
+            
+            const reels = [0, 1, 2].map(i => document.getElementById(`reel-${i}`));
+            reels.forEach(reel => reel.classList.add('spinning'));
+            
+            document.getElementById('slots-result').textContent = '';
+            
+            // Determine results with luck bonus
+            const luckBonus = GameState.upgrades.luckyChance.level * 2;
+            const results = [];
+            
+            for (let i = 0; i < 3; i++) {
+                // Higher luck = better symbols more likely
+                if (Math.random() * 100 < luckBonus) {
+                    results.push(slotSymbols[Math.floor(Math.random() * 3) + 4]); // Better symbols
+                } else {
+                    results.push(slotSymbols[Math.floor(Math.random() * slotSymbols.length)]);
+                }
+            }
+            
+            // Stop reels one by one
+            reels.forEach((reel, index) => {
+                setTimeout(() => {
+                    reel.classList.remove('spinning');
+                    reel.textContent = results[index];
+                    
+                    if (index === 2) {
+                        // Check results
+                        evaluateSlots(results);
+                    }
+                }, 1000 + (index * 500));
+            });
+        }
+
+        function evaluateSlots(results) {
+            isSpinning = false;
+            document.getElementById('spin-btn').disabled = false;
+            
+            const resultDiv = document.getElementById('slots-result');
+            let reward = 0;
+            
+            if (results[0] === results[1] && results[1] === results[2]) {
+                // Three of a kind
+                switch(results[0]) {
+                    case '7️⃣': reward = 1000; break;
+                    case '💎': reward = 500; break;
+                    case '⭐': reward = 200; break;
+                    case '🍒': reward = 50; break;
+                    default: reward = 25;
+                }
+            }
+            
+            GameState.player.gamesPlayed++;
+            
+            if (reward > 0) {
+                GameState.player.coins += reward;
+                GameState.player.totalEarnings += reward;
+                GameState.player.gamesWon++;
+                resultDiv.className = 'slots-result win';
+                resultDiv.textContent = `🎉 You won ${reward} coins!`;
+                addXP(reward / 5);
+                showNotification('Winner!', `+${reward} coins`, 'reward');
+            } else {
+                resultDiv.className = 'slots-result lose';
+                resultDiv.textContent = 'Try again!';
+                addXP(2);
+            }
+            
+            updateUI();
+        }
+
+        // Trivia Game
+        const triviaQuestions = [
+            { q: "What was the first cryptocurrency?", a: ["Bitcoin", "Ethereum", "Litecoin", "Dogecoin"], correct: 0 },
+            { q: "Who created Bitcoin?", a: ["Vitalik Buterin", "Satoshi Nakamoto", "Charlie Lee", "Elon Musk"], correct: 1 },
+            { q: "What does NFT stand for?", a: ["New File Type", "Non-Fungible Token", "Network Fund Transfer", "None of these"], correct: 1 },
+            { q: "What is a blockchain?", a: ["A type of currency", "A distributed ledger", "A mining tool", "A wallet"], correct: 1 },
+            { q: "What is 'gas' in Ethereum?", a: ["Fuel for cars", "Transaction fee", "Mining reward", "Token type"], correct: 1 }
+        ];
+
+        let currentQuestion = 0;
+        let triviaScore = 0;
+
+        function initTriviaGame() {
+            currentQuestion = 0;
+            triviaScore = 0;
+            showTriviaQuestion();
+        }
+
+        function showTriviaQuestion() {
+            if (currentQuestion >= triviaQuestions.length) {
+                endTriviaGame();
+                return;
+            }
+            
+            const q = triviaQuestions[currentQuestion];
+            const gameArea = document.getElementById('game-area');
+            
+            gameArea.innerHTML = `
+                <div style="padding: 2rem; text-align: center; max-width: 500px; margin: 0 auto;">
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        Question ${currentQuestion + 1}/${triviaQuestions.length}
+                    </p>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 2rem;">${q.q}</h3>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        ${q.a.map((answer, index) => `
+                            <button class="play-btn" style="background: var(--bg-card); border: 1px solid var(--border);"
+                                    onclick="answerTrivia(${index})">
+                                ${answer}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <p style="margin-top: 2rem; color: var(--secondary);">Score: ${triviaScore}/5</p>
+                </div>
+            `;
+        }
+
+        function answerTrivia(answerIndex) {
+            const q = triviaQuestions[currentQuestion];
+            
+            if (answerIndex === q.correct) {
+                triviaScore++;
+                GameState.player.coins += 20;
+                showNotification('Correct!', '+20 coins', 'success');
+            } else {
+                showNotification('Wrong!', `Correct answer: ${q.a[q.correct]}`, 'error');
+            }
+            
+            currentQuestion++;
+            setTimeout(showTriviaQuestion, 500);
+        }
+
+        function endTriviaGame() {
+            const bonusReward = triviaScore * 20;
+            GameState.player.coins += bonusReward;
+            GameState.player.totalEarnings += bonusReward;
+            GameState.player.gamesPlayed++;
+            if (triviaScore >= 3) GameState.player.gamesWon++;
+            
+            addXP(triviaScore * 15);
+            
+            const gameArea = document.getElementById('game-area');
+            gameArea.innerHTML = `
+                <div style="padding: 2rem; text-align: center;">
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem;">Quiz Complete!</h2>
+                    <p style="font-size: 3rem; margin-bottom: 1rem;">${triviaScore}/5</p>
+                    <p style="color: var(--secondary); font-size: 1.25rem;">+${bonusReward} coins earned!</p>
+                    <button class="play-btn" style="margin-top: 2rem;" onclick="closeGame()">
+                        Collect & Exit
+                    </button>
+                </div>
+            `;
+            
+            updateUI();
+        }
+
+        // ==================== NAVIGATION ====================
+        function initNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const page = btn.dataset.page;
+                    
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    document.getElementById(page).classList.add('active');
+                    
+                    // Initialize page content
+                    if (page === 'upgrades') updateUpgradesList('earnings');
+                    if (page === 'inventory') renderInventory('all');
+                    if (page === 'leaderboard') renderLeaderboard();
+                    if (page === 'games') renderAllGames();
+                });
+            });
+            
+            // Upgrade categories
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    updateUpgradesList(btn.dataset.category);
+                });
+            });
+            
+            // Inventory tabs
+            document.querySelectorAll('.inventory-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.inventory-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    renderInventory(tab.dataset.tab);
+                });
+            });
+        }
+
+        // ==================== WALLET CONNECTION ====================
+        document.getElementById('connect-wallet').addEventListener('click', () => {
+            const btn = document.getElementById('connect-wallet');
+            
+            if (!GameState.player.walletConnected) {
+                btn.textContent = 'Connecting...';
+                
+                setTimeout(() => {
+                    GameState.player.walletConnected = true;
+                    btn.textContent = '0x1234...5678';
+                    btn.style.background = 'var(--secondary)';
+                    showNotification('Wallet Connected!', 'Welcome to NexusPlay!', 'success');
+                    
+                    // Welcome bonus
+                    GameState.player.coins += 500;
+                    GameState.player.gems += 10;
+                    showNotification('Welcome Bonus!', '+500 coins, +10 gems', 'reward');
+                    updateUI();
+                }, 1500);
+            }
+        });
+
+        // ==================== ENERGY REGENERATION ====================
+        function startEnergyRegen() {
+            setInterval(() => {
+                const regenRate = 1 + GameState.upgrades.energyRegen.level;
+                const maxEnergy = 100 + (GameState.upgrades.energyMax.level * 10);
+                
+                if (GameState.player.energy < maxEnergy) {
+                    GameState.player.energy = Math.min(GameState.player.energy + regenRate, maxEnergy);
+                    document.getElementById('energy-display').textContent = GameState.player.energy;
+                }
+            }, 60000); // Every minute
+        }
+
+        // ==================== PARTICLES ====================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                
+                const colors = ['var(--primary)', 'var(--secondary)', 'var(--accent)'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // ==================== SAVE/LOAD ====================
+        function saveGameState() {
+            localStorage.setItem('nexusplay_state', JSON.stringify(GameState));
+        }
+
+        function loadGameState() {
+            const saved = localStorage.getItem('nexusplay_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                Object.assign(GameState.player, parsed.player);
+                Object.assign(GameState.upgrades, parsed.upgrades);
+            }
+        }
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            loadGameState();
+            createParticles();
+            initNavigation();
+            updateUI();
+            renderAllGames();
+            startEnergyRegen();
+            
+            // Close modal on overlay click
+            document.getElementById('game-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'game-modal') closeGame();
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeGame();
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
